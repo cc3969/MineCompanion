@@ -19,7 +19,7 @@
 <p align="center">
   <b>English</b> · <a href="README.zh-CN.md">简体中文</a>
   <br><br>
-  <a href="#download"><strong>Download</strong></a>　·　<a href="#playing-together">Play guide</a>　·　<a href="#architecture">Architecture</a>　·　<a href="docs/README.md">Docs</a>　·　<a href="CONTRIBUTING.md">Contribute</a>
+  <a href="#quick-start"><strong>Quick start</strong></a>　·　<a href="#download">Download</a>　·　<a href="#playing-together">Play guide</a>　·　<a href="#architecture">Architecture</a>　·　<a href="docs/README.md">Docs</a>　·　<a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 <p align="center">
@@ -27,7 +27,9 @@
   <a href="docs/assets/meadow.webp"><img src="docs/assets/meadow.webp" width="55%" alt="Alex and MineCompanion in a meadow by the water"></a>
 </p>
 
-MineCompanion plays alongside you as a separate character in **Minecraft Java Edition**. Ask her to make a stone pickaxe and she can check her inventory, work out which tools are missing, and look for materials. Ask her to remember your base and she can recall its coordinates when you return to the same save.
+MineCompanion is a local desktop companion for **Minecraft Java Edition**. She joins as a separate in-world character, talks with you in chat, and carries out gather, craft, follow and explore requests through registered game skills. You can keep the model on your computer, or connect an online provider when you choose.
+
+Ask her to make a stone pickaxe and she can check her inventory, work out which tools are missing, and look for materials. Ask her to remember your base and she can recall its coordinates when you return to the same save.
 
 ![Ask MineCompanion to remember the base and recall its coordinates in chat](docs/assets/chat.webp)
 
@@ -44,15 +46,55 @@ MineCompanion plays alongside you as a separate character in **Minecraft Java Ed
 [Capture notes](docs/README.md#screenshots) · [Launcher animation](docs/client/refresh/intro.mp4)
 </details>
 
+## Contents
+
+- [What you can do together](#what-you-can-do-together)
+- [Highlights](#highlights)
+- [Quick start](#quick-start)
+- [Download](#download)
+- [Choose a model](#choose-a-model)
+- [Set up Minecraft](#set-up-minecraft)
+- [Playing together](#playing-together)
+- [Run from source](#run-from-source)
+- [System requirements](#system-requirements)
+- [Troubleshooting](#troubleshooting)
+- [Architecture](#architecture)
+- [Acknowledgements](#acknowledgements)
+- [License](#license)
+
 ## What you can do together
 
 | While you play | What your companion does |
 | --- | --- |
 | Explore | Follow you, scout nearby resources and keep track of places you name. |
-| Gather and make things | Break recipes into prerequisites, collect materials, craft and smelt. Check the result against inventory changes. |
+| Gather and make things | Break recipes into prerequisites, collect materials, craft, smelt and hand items over. Check the result against inventory changes. |
+| Find food | Look for something to eat when you ask, or when hunger drops and supplies allow. |
 | Change plans | Switch tasks, pause and resume supported work, or ask you for supplies or directions when blocked. |
 | Stay safe | Watch health and hunger, eat when supplies allow, and react to nearby danger. |
 | Return later | Recall preferences and habits from conversation. Keep shared events and landmarks tied to the right save. |
+
+These behaviours are implemented in the current runtime. This public preview still needs live join, chat and in-world task checks. See [Preview status](#preview-status).
+
+## Highlights
+
+- **A player in the world.** The companion is a Mineflayer character with her own inventory, health and position. She walks, gathers and crafts through ordinary game actions.
+- **In-game chat.** The Fabric client mod opens a dedicated chat on **G** and a quick composer on **Y**. The profile pane shows tasks, health, inventory and equipment.
+- **Local-first models.** Download **Qwen3.5-4B** for offline inference, import a compatible GGUF file, or connect OpenAI, Anthropic Claude, Google Gemini, DeepSeek or an OpenAI-compatible service.
+- **Checked actions.** Python plans item goals from Minecraft 26.1 recipes, runs only registered skills, and verifies collect, craft, smelt, give, eat, hunt and navigation results against observations.
+- **Save-aware memory.** Preferences follow the player and companion. Shared events and landmarks persist when the Fabric client can identify the local save.
+- **Standalone desktop app.** The preview installers include the inference engine, client mod and Fabric API. You can open the app before downloading a model.
+
+The desktop interface is mostly in Simplified Chinese. Model settings can follow the system language.
+
+## Quick start
+
+1. [Download](#download) the installer for your computer and open **MineCompanion**.
+2. In **设置 → 模型** (Settings → Model), download **Qwen3.5-4B**, import a GGUF file, or add an online provider. Then select **保存并返回** (Save and return).
+3. Prepare a **Minecraft Java 26.1** instance with **Fabric Loader 0.20.1** and **Java 25**.
+4. In **设置 → 客户端 Mod** (Client mod), install the bundled client mod and Fabric API into that instance.
+5. Open a single-player world to LAN on a trusted network, then click **启动伙伴** (Start). After she joins, close the Minecraft menus and press **G**.
+
+Minecraft, its launcher, Java and Fabric Loader stay on your game side. The installer does not download the game.
 
 ## Download
 
@@ -106,7 +148,7 @@ Select **保存并返回** (Save and return). If a companion is already running,
 
 **Connect to the internet for first companion startup.** The app downloads and verifies [three components](docs/BRIDGE_LICENSES.md) directly from npm. Allow about 27 MB of traffic and 600 MB of free space. The app reuses this installation.
 
-Use the default offline LAN option only where the server allows offline identities and bots. Offline model inference does not change Minecraft's account requirements.
+Use the default offline LAN option only where the server allows offline identities and bots. Offline model inference does not change Minecraft's account requirements. The server does not need the MineCompanion mod.
 
 > **Preview coverage.** On macOS, the mod loaded in Minecraft 26.1, opened both chat panels and reported the LAN port. The test world required authentication. A companion joining with a second account, live chat and in-world tasks remain unverified in this preview.
 
@@ -133,6 +175,20 @@ Try a short request in Chinese. When a task is blocked, the chat panel can sugge
 
 **Appearance.** In **设置 → 伙伴外观**, preview a **64×64 PNG**, pick **Classic** or **Slim**, or restore the official Slim skin. Changes apply live to the paired offline companion on this client. Other players do not receive the skin. [Client guide](docs/client/client-refresh.md)
 
+## Run from source
+
+Source development uses CPython 3.12 or 3.13, Node.js 22.23.5 and JDK 25. From the repository root:
+
+```sh
+conda env create -f environment.yml
+conda activate minecompanion
+python scripts/setup.py
+python -m pip install -r desktop/requirements.txt
+python -m desktop.app
+```
+
+Use Mock mode when you only need the desktop UI: `python -m desktop.app --mock`. Full setup, tests and packaging live in [Development and testing](docs/DEVELOPMENT.md) and [Packaging and distribution](docs/DISTRIBUTION.md).
+
 ## System requirements
 
 - Use a [listed platform](#download), Minecraft Java **26.1**, Java **25** and Fabric Loader **0.18.4** or later. The desktop app supplies Fabric API **0.145.1+26.1**. Your Minecraft launcher manages Java and Fabric Loader.
@@ -150,6 +206,10 @@ Try a short request in Chinese. When a task is blocked, the chat panel can sugge
 
 Difficult terrain and missing materials can stop a task. Models can misremember events. Use the status panel for live values. [Report an issue](https://github.com/Pawvelle/MineCompanion/issues) with sensitive details removed. Keep credentials, saves and plaintext memories private.
 
+## Preview status
+
+Recorded checks for this preview cover desktop install and launch, local model download or reuse, Fabric panel opening, and LAN port discovery on the environments listed in the [release notes](docs/release-0.2.0-preview.1.md#english). Joining with a second licensed account, live companion chat and in-world tasks still need verification. Windows 11 consumer hardware also still needs testing. Keep Gatekeeper and SmartScreen enabled.
+
 ## Architecture
 
 <picture>
@@ -158,6 +218,28 @@ Difficult terrain and missing materials can stop a task. Models can misremember 
 </picture>
 
 The [launcher](desktop/) reads local world information from the [Fabric client](client-mod/) and starts the session. The [Python runtime](companion/) combines observations, memory and model decisions, checks permissions and verifies results. The [Node bridge](bridge/) connects the companion to the game and reports what happened.
+
+| Layer | Role |
+| --- | --- |
+| Desktop and Fabric client | Discover the local world, manage the session, and keep companion chat separate from vanilla chat. |
+| Application Controller | Own the companion lifecycle, model selection, game connection and cleanup. |
+| Agent runtime | Build context, plan item goals, choose a registered skill, and continue only after a checked result. |
+| Skills and scheduler | Validate parameters and permissions, run one game action at a time, and invalidate stale decisions after stop. |
+| Memory and survival | Store preferences and save-scoped events. Preempt a task for eating or retreat, then resume supported work. |
+| Model gateway | Use one decision schema for local llama.cpp and the supported online adapters. |
+| Mineflayer bridge | Connect to the world, execute allowlisted actions, and return the actual outcome. |
+
+```mermaid
+flowchart LR
+  Desktop["Desktop launcher"] --> Controller["Application Controller"]
+  Fabric["Fabric client"] --> Controller
+  Controller --> Agent["Python Agent"]
+  Agent --> Models["llama.cpp or online APIs"]
+  Agent --> Memory["Local memory"]
+  Agent --> Skills["Registered skills"]
+  Skills --> Bridge["Mineflayer bridge"]
+  Bridge --> World["Minecraft world"]
+```
 
 [Architecture](docs/ARCHITECTURE.md) · [API contracts](contracts/) · [Research and benchmarks](docs/README.md#research) · [Development and testing](docs/DEVELOPMENT.md) · [Packaging and distribution](docs/DISTRIBUTION.md) · [Contributing](CONTRIBUTING.md)
 

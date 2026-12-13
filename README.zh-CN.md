@@ -19,7 +19,7 @@
 <p align="center">
   <a href="README.md">English</a> · <b>简体中文</b>
   <br><br>
-  <a href="#下载"><strong>下载安装</strong></a>　·　<a href="#一起游玩">使用指南</a>　·　<a href="#技术架构">技术架构</a>　·　<a href="docs/README.md">文档</a>　·　<a href="CONTRIBUTING.md">参与贡献</a>
+  <a href="#快速开始"><strong>快速开始</strong></a>　·　<a href="#下载">下载安装</a>　·　<a href="#一起游玩">使用指南</a>　·　<a href="#技术架构">技术架构</a>　·　<a href="docs/README.md">文档</a>　·　<a href="CONTRIBUTING.md">参与贡献</a>
 </p>
 
 <p align="center">
@@ -27,7 +27,9 @@
   <a href="docs/assets/meadow.webp"><img src="docs/assets/meadow.webp" width="55%" alt="Alex 和身穿官方皮肤的伙伴站在水边的草地上"></a>
 </p>
 
-MineCompanion 以独立角色加入 **Minecraft Java 版**。说一句「帮我做把石镐」，她会先看背包，再尝试补齐工具、寻找材料。路过喜欢的地方，告诉她「记住这里是基地」，下次回到同一个存档就能问她坐标。
+MineCompanion 是面向 **Minecraft Java 版** 的本地桌面伙伴。她以独立角色进入世界，通过聊天与你交流，并用已注册的游戏技能完成采集、合成、跟随和探索。模型可以留在本机运行，也可以按你的选择接入在线服务。
+
+说一句「帮我做把石镐」，她会先看背包，再尝试补齐工具、寻找材料。路过喜欢的地方，告诉她「记住这里是基地」，下次回到同一个存档就能问她坐标。
 
 ![在游戏聊天面板里标记基地并查询坐标](docs/assets/chat.webp)
 
@@ -44,15 +46,56 @@ MineCompanion 以独立角色加入 **Minecraft Java 版**。说一句「帮我�
 [截图说明](docs/README.md#screenshots) · [启动动画](docs/client/refresh/intro.mp4)
 </details>
 
+## 目录
+
+- [伙伴能做什么](#伙伴能做什么)
+- [产品亮点](#产品亮点)
+- [快速开始](#快速开始)
+- [下载](#下载)
+- [首次启动与模型选择](#首次启动与模型选择)
+- [配置 Minecraft](#配置-minecraft)
+- [一起游玩](#一起游玩)
+- [源码运行](#源码运行)
+- [系统要求](#系统要求)
+- [常见问题](#常见问题)
+- [预览版状态](#预览版状态)
+- [技术架构](#技术架构)
+- [致谢](#致谢)
+- [许可证](#许可证)
+
 ## 伙伴能做什么
 
 | 游戏中 | 伙伴能做的事 |
 | --- | --- |
 | 一起探索 | 跟随你，在附近寻找资源，记下你命名的地点。 |
-| 采集与生产 | 根据配方反推前置材料，采集、合成、烧炼，再通过背包变化核对结果。 |
+| 采集与生产 | 根据配方反推前置材料，采集、合成、烧炼并交付物品，再通过背包变化核对结果。 |
+| 寻找食物 | 按你的请求找吃的；饥饿下降且背包里有合适食物时，也会尝试进食。 |
 | 临时换计划 | 切换任务，暂停和恢复可继续的工作。缺少关键物资或找不到路时会向你求助。 |
 | 留意生存状态 | 关注生命值和饥饿值，有合适的食物时进食，遇到危险时尝试避险。 |
 | 下次再见 | 从聊天中记住喜好和习惯，按存档区分共同经历和地标。 |
+
+这些行为已在当前运行时中实现。公开预览版仍待完成伙伴入服、实时对话和游戏内任务验证，详见[预览版状态](#预览版状态)。
+
+## 产品亮点
+
+- **世界里的独立角色。** 伙伴由 Mineflayer 接入，拥有自己的背包、生命值和坐标，通过正常游戏动作移动、采集和合成。
+- **游戏内对话。** Fabric 客户端 Mod 用 **G** 打开完整聊天，用 **Y** 快速输入。资料页可查看任务、生命值、背包和装备。
+- **模型可本地运行。** 可下载 **Qwen3.5-4B** 离线推理，导入兼容的 GGUF，或接入 OpenAI、Anthropic Claude、Google Gemini、DeepSeek 与 OpenAI 兼容接口。
+- **动作先校验再继续。** Python 按 Minecraft 26.1 配方规划物品目标，只执行已注册技能，并根据观察核对采集、合成、烧炼、交付、进食、寻食和导航结果。
+- **按存档保存记忆。** 偏好跟随玩家与伙伴组合。Fabric 能识别本机存档时，共同经历和地标可在下次进入同一存档后继续使用。
+- **独立桌面客户端。** 预览版安装包内置推理引擎、伙伴 Mod 和 Fabric API。没有模型时也能先打开客户端。
+
+桌面界面以简体中文为主。模型设置可随系统语言切换。
+
+## 快速开始
+
+1. [下载](#下载)对应安装包，打开 **MineCompanion**。
+2. 进入 **设置 → 模型**，下载 **Qwen3.5-4B**、导入 GGUF，或配置在线服务，然后点击 **保存并返回**。
+3. 准备 **Minecraft Java 版 26.1** 实例，使用 **Fabric Loader 0.20.1** 和 **Java 25**。
+4. 在 **设置 → 客户端 Mod** 中，把内置伙伴 Mod 和 Fabric API 安装到该实例。
+5. 在可信网络中对局域网开放单人世界，点击 **启动伙伴**。伙伴加入后关闭游戏菜单，按 **G** 聊天。
+
+游戏、启动器、Java 和 Fabric Loader 仍由你这边准备。安装包不会下载 Minecraft。
 
 ## 下载
 
@@ -106,7 +149,7 @@ MineCompanion 以独立角色加入 **Minecraft Java 版**。说一句「帮我�
 
 **第一次启动伙伴时请联网。** 客户端会直接从 npm 官方源获取并校验[三个连接组件](docs/BRIDGE_LICENSES.md)，下载约 27 MB，需预留 600 MB。之后可复用缓存，无需手动安装。
 
-默认的「离线局域网」仅适用于允许离线身份和机器人加入的环境。模型可离线推理，Minecraft 的账号认证要求仍然适用。
+默认的「离线局域网」仅适用于允许离线身份和机器人加入的环境。模型可离线推理，Minecraft 的账号认证要求仍然适用。服务器端无需安装 MineCompanion Mod。
 
 > **预览版验证范围。** 已在 macOS 上的 Minecraft 26.1 中加载 Mod、打开 G 和 Y 聊天界面并识别局域网端口。测试世界要求账号认证，本版尚未验证伙伴使用第二个账号加入世界、实际对话及游戏内任务。
 
@@ -133,6 +176,20 @@ MineCompanion 以独立角色加入 **Minecraft Java 版**。说一句「帮我�
 
 **更换皮肤。** 在 **设置 → 伙伴外观** 预览或导入 **64×64 PNG**，选择 **Classic** 或 **Slim**，也可以恢复官方 Slim 皮肤。绑定的离线伙伴可实时换装，仅本机 Mod 渲染，其他玩家不会收到该皮肤。[客户端指南](docs/client/client-refresh.md)
 
+## 源码运行
+
+源码开发使用 CPython 3.12 或 3.13、Node.js 22.23.5 和 JDK 25。在仓库根目录执行：
+
+```sh
+conda env create -f environment.yml
+conda activate minecompanion
+python scripts/setup.py
+python -m pip install -r desktop/requirements.txt
+python -m desktop.app
+```
+
+只调试桌面界面时，可使用 `python -m desktop.app --mock`。完整环境、测试和打包见[源码开发与测试](docs/DEVELOPMENT.md)与[构建与发行](docs/DISTRIBUTION.md)。
+
 ## 系统要求
 
 - 使用[上表所列平台](#下载)、Minecraft Java 版 **26.1**、Java **25** 和 Fabric Loader **0.18.4** 或更高版本。桌面客户端提供 Fabric API **0.145.1+26.1**，游戏所需的 Java 和 Fabric Loader 由游戏启动器管理。
@@ -150,6 +207,10 @@ MineCompanion 以独立角色加入 **Minecraft Java 版**。说一句「帮我�
 
 复杂地形或物资不足可能让任务中断。模型也可能记错经历，实时数据以状态面板为准。[反馈问题](https://github.com/Pawvelle/MineCompanion/issues)前请先移除敏感信息，不要上传凭据、存档或明文记忆。
 
+## 预览版状态
+
+本预览版已记录桌面安装与启动、本地模型下载或复用、Fabric 面板打开，以及局域网端口发现，覆盖范围见[发行说明](docs/release-0.2.0-preview.1.md#简体中文)。伙伴使用第二个授权账号加入、实时对话和游戏内任务仍待验证。Windows 11 个人电脑也仍待实测。请保持 Gatekeeper 与 SmartScreen 开启。
+
 ## 技术架构
 
 <picture>
@@ -158,6 +219,28 @@ MineCompanion 以独立角色加入 **Minecraft Java 版**。说一句「帮我�
 </picture>
 
 [启动器](desktop/) 读取 [Fabric 客户端](client-mod/) 发布的本机世界信息并启动会话。[Python 运行时](companion/) 结合观察、记忆与模型决策，校验权限和动作结果。[Node Bridge](bridge/) 负责连接游戏、执行动作并返回实际结果。
+
+| 层次 | 职责 |
+| --- | --- |
+| 桌面与 Fabric 客户端 | 发现本机世界，管理会话，并把伙伴聊天与原版聊天分开。 |
+| Application Controller | 负责伙伴生命周期、模型选择、游戏连接和清理。 |
+| Agent 运行时 | 整理上下文，规划物品目标，选择已注册技能，并在核对结果后再继续。 |
+| 技能与调度器 | 校验参数和权限，一次执行一项游戏动作，停止后让过期决策失效。 |
+| 记忆与生存 | 保存偏好和按存档区分的共同经历。需要进食或撤离时抢占当前任务，再恢复可继续的工作。 |
+| 模型网关 | 本地 llama.cpp 与已支持的在线适配器共用同一套决策格式。 |
+| Mineflayer Bridge | 连接世界，执行白名单动作，并返回实际结果。 |
+
+```mermaid
+flowchart LR
+  Desktop["桌面启动器"] --> Controller["Application Controller"]
+  Fabric["Fabric 客户端"] --> Controller
+  Controller --> Agent["Python Agent"]
+  Agent --> Models["llama.cpp 或在线接口"]
+  Agent --> Memory["本地记忆"]
+  Agent --> Skills["已注册技能"]
+  Skills --> Bridge["Mineflayer Bridge"]
+  Bridge --> World["Minecraft 世界"]
+```
 
 [架构详解](docs/ARCHITECTURE.md) · [接口契约](contracts/) · [研究与评测](docs/README.md#research) · [源码开发与测试](docs/DEVELOPMENT.md) · [构建与发行](docs/DISTRIBUTION.md) · [贡献指南](CONTRIBUTING.md)
 
